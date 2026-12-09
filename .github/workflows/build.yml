@@ -1,0 +1,15 @@
+name: Build and smoke-test VMCompiler
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build src/VMCompiler.Cli/VMCompiler.Cli.csproj --configuration Release
+      - run: dotnet run --project tests/VMCompiler.Tests/VMCompiler.Tests.csproj --configuration Release
+      - run: dotnet run --project src/VMCompiler.Cli/VMCompiler.Cli.csproj --configuration Release -- samples/functions.vmc -o /tmp/functions.asm
